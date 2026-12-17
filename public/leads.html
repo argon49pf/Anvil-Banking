@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <title>Leads | Northstar</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #17251f;
+        --muted: #748078;
+        --line: #e4e9e4;
+        --green: #176b4b;
+        --green-dark: #10563b;
+        --canvas: #f5f7f4;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body { margin: 0; min-height: 100vh; background: var(--canvas); color: var(--ink); }
+      .shell { max-width: 1120px; margin: 0 auto; padding: 28px 32px 64px; }
+      header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+      .brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
+      .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: white; background: var(--green); }
+      .brand-mark svg { width: 19px; height: 19px; }
+      .workspace { color: var(--muted); font-size: 13px; }
+      .nav { display: flex; gap: 7px; align-items: center; }
+      .nav a { padding: 9px 12px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 600; }
+      .nav a:hover { background: #edf2ee; color: var(--ink); }
+      .nav a[aria-current="page"] { background: #e7f1eb; color: var(--green); }
+      .nav .logout-button { width: auto; height: auto; margin: 0; padding: 9px 12px; border: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; }
+      .nav .logout-button:hover { background: #edf2ee; color: var(--ink); }
+      main { padding-top: 45px; }
+      .eyebrow { margin: 0 0 9px; color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+      h1 { margin: 0; font-size: clamp(30px, 4vw, 39px); letter-spacing: -.045em; line-height: 1.12; }
+      .intro { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
+      .layout { display: grid; grid-template-columns: minmax(300px, 390px) minmax(0, 1fr); gap: 24px; margin-top: 32px; align-items: start; }
+      .card { overflow: hidden; border: 1px solid var(--line); border-radius: 15px; background: white; box-shadow: 0 5px 20px rgba(20, 39, 29, .035); }
+      .card-heading { padding: 21px 23px 18px; border-bottom: 1px solid var(--line); }
+      .card-heading h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
+      .card-heading p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+      form { padding: 22px 23px 23px; }
+      .field { margin-bottom: 19px; }
+      label { display: block; margin-bottom: 8px; color: #36443c; font-size: 12px; font-weight: 650; }
+      input, select { width: 100%; height: 43px; padding: 0 12px; border: 1px solid #dce3dc; border-radius: 8px; outline: none; background: #fff; color: var(--ink); font: inherit; font-size: 14px; transition: border-color .15s, box-shadow .15s; }
+      input::placeholder { color: #a0aaa3; }
+      input:focus, select:focus { border-color: #62a886; box-shadow: 0 0 0 3px rgba(23,107,75,.11); }
+      button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px; margin-top: 2px; border: 0; border-radius: 8px; background: var(--green); color: white; cursor: pointer; font: inherit; font-size: 14px; font-weight: 650; transition: background .15s, transform .15s; }
+      button:hover { background: var(--green-dark); }
+      button:active { transform: translateY(1px); }
+      button:disabled { cursor: wait; opacity: .7; }
+      button svg { width: 16px; height: 16px; }
+      .message { min-height: 18px; margin: 11px 0 0; color: var(--green); font-size: 12px; }
+      .message.error { color: #bd3c36; }
+      .leads-card { min-height: 280px; }
+      .list-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 21px 23px 18px; border-bottom: 1px solid var(--line); }
+      .list-heading h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
+      .count { display: inline-grid; place-items: center; min-width: 27px; height: 24px; padding: 0 7px; border-radius: 20px; background: #edf5f0; color: var(--green); font-size: 12px; font-weight: 700; }
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; text-align: left; }
+      th { padding: 12px 17px; background: #fafbfa; color: #818b84; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+      td { padding: 15px 17px; border-top: 1px solid #edf0ed; color: #36443c; font-size: 13px; }
+      td:first-child { color: var(--ink); font-weight: 600; }
+      .delete-button { width: auto; height: auto; margin: 0; padding: 6px 9px; border: 1px solid #f0d8d6; border-radius: 7px; background: #fff; color: #b33f38; font-size: 12px; font-weight: 600; }
+      .delete-button:hover { border-color: #e7b7b3; background: #fff7f6; }
+      .delete-button:disabled { opacity: .55; }
+      .empty, .loading { padding: 55px 24px; text-align: center; color: var(--muted); font-size: 13px; }
+      .empty-icon { display: grid; place-items: center; width: 42px; height: 42px; margin: 0 auto 12px; border-radius: 12px; background: #f0f5f1; color: var(--green); }
+      .empty-icon svg { width: 20px; height: 20px; }
+      .account-modes { display:flex; gap:18px; margin:0; padding:0; border:0; }
+      .account-modes legend { margin-bottom:8px; color:#36443c; font-size:12px; font-weight:650; }
+      .radio-option { display:flex; align-items:center; gap:8px; margin:0; font-weight:550; }
+      .radio-option input { width:16px; height:16px; margin:0; accent-color:var(--green); }
+      .account-details { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+      .account-details .field { margin-bottom:14px; }
+      dialog { width:min(480px,calc(100% - 32px)); max-height:calc(100% - 32px); padding:0; overflow:auto; border:1px solid var(--line); border-radius:15px; background:white; color:var(--ink); box-shadow:0 20px 70px rgba(12,35,22,.25); }
+      dialog::backdrop { background:rgba(16,35,25,.46); backdrop-filter:blur(2px); }
+      .dialog-heading { padding:21px 23px 18px; border-bottom:1px solid var(--line); }
+      .dialog-heading h2 { margin:0; font-size:18px; }
+      .dialog-heading p { margin:6px 0 0; color:var(--muted); font-size:13px; }
+      .dialog-form { padding:21px 23px 23px; }
+      .dialog-actions { display:flex; gap:10px; }
+      .dialog-actions button { width:auto; flex:1; }
+      .dialog-actions .cancel-button { border:1px solid var(--line); background:white; color:#536158; }
+      .dialog-actions .cancel-button:hover { background:#f5f7f4; }
+      @media(max-width:440px) { .dialog-heading,.dialog-form{padding-left:17px;padding-right:17px} }
+      @media (max-width: 760px) {
+        .shell { padding: 20px 18px 42px; }
+        main { padding-top: 34px; }
+        .layout { grid-template-columns: 1fr; gap: 18px; margin-top: 25px; }
+      }
+      @media (max-width: 440px) { .nav a { padding: 8px 7px; font-size: 12px; } .card-heading, form, .list-heading { padding-left: 17px; padding-right: 17px; } th, td { padding-left: 12px; padding-right: 12px; } }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 18V6l14 12V6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          Northstar
+        </div>
+        <nav class="nav" aria-label="Main navigation"><a href="/">Home</a><a href="/leads.html" aria-current="page">Leads</a><a href="/accounts.html">Accounts</a><a href="/users.html">User Management</a><a href="/catalog.html">Products</a><button id="logout-button" class="logout-button" type="button">Log out</button></nav>
+      </header>
+
+      <main>
+        <p class="eyebrow">Relationship management</p>
+        <h1>Leads</h1>
+        <p class="intro">Capture and keep track of prospective customers.</p>
+
+        <div class="layout">
+          <section class="card" aria-labelledby="form-title">
+            <div class="card-heading">
+              <h2 id="form-title">Add a lead</h2>
+              <p>Enter the lead and the product they’re interested in.</p>
+            </div>
+            <form id="lead-form">
+              <div class="field">
+                <label for="lead-id">Lead ID</label>
+                <input id="lead-id" type="text" placeholder="Assigned when the lead is saved" readonly>
+              </div>
+              <div class="field">
+                <label for="name">Name</label>
+                <input id="name" name="name" type="text" placeholder="e.g. Alex Morgan" autocomplete="name" maxlength="200" required>
+              </div>
+              <section class="field" aria-labelledby="account-section-title">
+                <fieldset class="account-modes">
+                  <legend id="account-section-title">Account</legend>
+                  <label class="radio-option"><input type="radio" name="accountMode" value="Existing" checked>Existing</label>
+                  <label class="radio-option"><input type="radio" name="accountMode" value="Prospect">Prospect</label>
+                </fieldset>
+              </section>
+              <div id="existing-account-field" class="field">
+                <label for="account-select">Select Account</label>
+                <select id="account-select" required><option value="">Loading accounts…</option></select>
+              </div>
+              <input id="account-id" name="accountId" type="hidden">
+              <div id="account-details" class="account-details" hidden>
+                <div id="person-account-details" class="account-details" hidden>
+                  <div class="field"><label for="selected-first-name">First Name</label><input id="selected-first-name" type="text" readonly></div>
+                  <div class="field"><label for="selected-last-name">Last Name</label><input id="selected-last-name" type="text" readonly></div>
+                </div>
+                <div id="business-account-details" class="field" hidden><label for="selected-company-name">Company Name</label><input id="selected-company-name" type="text" readonly></div>
+              </div>
+              <div class="field">
+                <label for="product-category">Product Category</label>
+                <select id="product-category" name="productCategory" required><option value="">Loading categories…</option></select>
+              </div>
+              <div class="field">
+                <label for="product">Product</label>
+                <select id="product" name="product" required disabled><option value="">Choose a category first</option></select>
+              </div>
+              <button id="submit-button" type="submit">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14m-7-7h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                Save lead
+              </button>
+              <p id="message" class="message" role="status" aria-live="polite"></p>
+            </form>
+          </section>
+
+          <section class="card leads-card" aria-labelledby="leads-title">
+            <div class="list-heading">
+              <h2 id="leads-title">Recent leads</h2>
+              <span id="lead-count" class="count" aria-label="Number of leads">0</span>
+            </div>
+            <div id="lead-list" class="loading" aria-live="polite">Loading leads…</div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <dialog id="prospect-dialog" aria-labelledby="prospect-title">
+      <div class="dialog-heading"><h2 id="prospect-title">Create a Prospect Account</h2><p>Choose an Entity and enter the matching name details.</p></div>
+      <form id="prospect-form" class="dialog-form">
+        <div class="field"><label for="prospect-entity">Entity</label><select id="prospect-entity" name="entity" required><option value="">Choose an entity</option><option value="Person">Person</option><option value="Business">Business</option></select></div>
+        <div id="prospect-person-fields" hidden>
+          <div class="field"><label for="prospect-first-name">First Name</label><input id="prospect-first-name" name="firstName" type="text" maxlength="200"></div>
+          <div class="field"><label for="prospect-last-name">Last Name</label><input id="prospect-last-name" name="lastName" type="text" maxlength="200"></div>
+        </div>
+        <div id="prospect-business-field" class="field" hidden><label for="prospect-company-name">Company Name</label><input id="prospect-company-name" name="companyName" type="text" maxlength="200"></div>
+        <div class="dialog-actions"><button class="cancel-button" id="cancel-prospect" type="button">Cancel</button><button id="create-prospect-button" type="submit">Create Account</button></div>
+        <p id="prospect-message" class="message" role="status" aria-live="polite"></p>
+      </form>
+    </dialog>
+
+    <script>
+      const form = document.querySelector("#lead-form");
+      const message = document.querySelector("#message");
+      const button = document.querySelector("#submit-button");
+      const list = document.querySelector("#lead-list");
+      const count = document.querySelector("#lead-count");
+      const categorySelect = document.querySelector("#product-category");
+      const productSelect = document.querySelector("#product");
+      const leadIdInput = document.querySelector("#lead-id");
+      const accountSelect = document.querySelector("#account-select");
+      const accountIdInput = document.querySelector("#account-id");
+      const accountRadios = [...document.querySelectorAll('input[name="accountMode"]')];
+      const accountDetails = document.querySelector("#account-details");
+      const personAccountDetails = document.querySelector("#person-account-details");
+      const businessAccountDetails = document.querySelector("#business-account-details");
+      const prospectDialog = document.querySelector("#prospect-dialog");
+      const prospectForm = document.querySelector("#prospect-form");
+      const prospectEntity = document.querySelector("#prospect-entity");
+      const prospectPersonFields = document.querySelector("#prospect-person-fields");
+      const prospectBusinessField = document.querySelector("#prospect-business-field");
+      const prospectFirstName = document.querySelector("#prospect-first-name");
+      const prospectLastName = document.querySelector("#prospect-last-name");
+      const prospectCompanyName = document.querySelector("#prospect-company-name");
+      const prospectMessage = document.querySelector("#prospect-message");
+      const prospectCreateButton = document.querySelector("#create-prospect-button");
+      let accounts = [];
+      let productCategories = [];
+
+      form.addEventListener("input", (event) => {
+        if (event.target !== leadIdInput) leadIdInput.value = "";
+      });
+      form.addEventListener("change", (event) => {
+        if (event.target !== leadIdInput) leadIdInput.value = "";
+      });
+
+      async function loadProductCatalog() {
+        const response = await fetch("/api/product-categories");
+        if (!response.ok) throw new Error("Could not load product catalog.");
+        productCategories = await response.json();
+        categorySelect.replaceChildren(new Option(
+          productCategories.length ? "Choose a category" : "Create a category in Products first",
+          ""
+        ));
+        productCategories.forEach((category) => categorySelect.add(new Option(category.name, category.name)));
+        categorySelect.disabled = productCategories.length === 0;
+        productSelect.replaceChildren(new Option("Choose a category first", ""));
+        productSelect.disabled = true;
+      }
+
+      categorySelect.addEventListener("change", () => {
+        const category = productCategories.find((item) => item.name === categorySelect.value);
+        productSelect.replaceChildren(new Option(
+          category?.products.length ? "Choose a product" : "No products in this category",
+          ""
+        ));
+        (category?.products || []).forEach((product) => productSelect.add(new Option(product.name, product.name)));
+        productSelect.disabled = !category?.products.length;
+      });
+
+      function selectedAccount() {
+        return accounts.find((account) => String(account["Account ID"]) === accountIdInput.value) || null;
+      }
+
+      function updateAccountDetails(account = selectedAccount()) {
+        accountDetails.hidden = !account;
+        personAccountDetails.hidden = account?.Entity !== "Person";
+        businessAccountDetails.hidden = account?.Entity !== "Business";
+        if (account?.Entity === "Person") {
+          document.querySelector("#selected-first-name").value = account["First Name"] || "";
+          document.querySelector("#selected-last-name").value = account["Last Name"] || "";
+        } else if (account?.Entity === "Business") {
+          document.querySelector("#selected-company-name").value = account["Company Name"] || "";
+        }
+      }
+
+      function syncAccountMode() {
+        const existingMode = document.querySelector('input[name="accountMode"]:checked')?.value === "Existing";
+        document.querySelector("#existing-account-field").hidden = !existingMode;
+        accountSelect.disabled = !existingMode;
+        accountSelect.required = existingMode;
+        if (existingMode) accountIdInput.value = accountSelect.value;
+        updateAccountDetails();
+      }
+
+      async function loadAccounts() {
+        const response = await fetch("/api/accounts");
+        if (!response.ok) throw new Error("Could not load Accounts.");
+        accounts = await response.json();
+        accountSelect.replaceChildren(new Option(
+          accounts.length ? "Choose an Account" : "No Accounts available yet",
+          ""
+        ));
+        accounts.forEach((account) => {
+          const label = account.Entity === "Person"
+            ? `${account["First Name"]} ${account["Last Name"]}`
+            : account["Company Name"];
+          accountSelect.add(new Option(label, account["Account ID"]));
+        });
+        syncAccountMode();
+      }
+
+      accountSelect.addEventListener("change", () => {
+        accountIdInput.value = accountSelect.value;
+        updateAccountDetails();
+      });
+
+      function updateProspectNameFields() {
+        const isPerson = prospectEntity.value === "Person";
+        const isBusiness = prospectEntity.value === "Business";
+        prospectPersonFields.hidden = !isPerson;
+        prospectBusinessField.hidden = !isBusiness;
+        prospectFirstName.required = isPerson;
+        prospectLastName.required = isPerson;
+        prospectCompanyName.required = isBusiness;
+        if (!isPerson) {
+          prospectFirstName.value = "";
+          prospectLastName.value = "";
+        }
+        if (!isBusiness) prospectCompanyName.value = "";
+      }
+
+      prospectEntity.addEventListener("change", updateProspectNameFields);
+      accountRadios.forEach((radio) => radio.addEventListener("change", () => {
+        if (radio.value === "Prospect" && radio.checked) {
+          accountIdInput.value = "";
+          updateAccountDetails(null);
+          prospectForm.reset();
+          prospectMessage.textContent = "";
+          prospectMessage.className = "message";
+          updateProspectNameFields();
+          prospectDialog.showModal();
+        } else {
+          syncAccountMode();
+        }
+      }));
+
+      prospectDialog.addEventListener("close", () => {
+        if (prospectDialog.returnValue !== "created") {
+          document.querySelector('input[name="accountMode"][value="Existing"]').checked = true;
+          syncAccountMode();
+        }
+      });
+      document.querySelector("#cancel-prospect").addEventListener("click", () => prospectDialog.close("cancelled"));
+
+      prospectForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        prospectMessage.textContent = "";
+        prospectMessage.className = "message";
+        prospectCreateButton.disabled = true;
+        prospectCreateButton.textContent = "Creating…";
+        const data = Object.fromEntries(new FormData(prospectForm));
+        data.relationshipStatus = "Prospect";
+        try {
+          const response = await fetch("/api/accounts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || "Could not create Account.");
+          accounts.push(result);
+          const label = result.Entity === "Person"
+            ? `${result["First Name"]} ${result["Last Name"]}`
+            : result["Company Name"];
+          accountSelect.add(new Option(label, result["Account ID"]));
+          accountSelect.value = String(result["Account ID"]);
+          accountIdInput.value = String(result["Account ID"]);
+          updateAccountDetails(result);
+          prospectDialog.close("created");
+        } catch (error) {
+          prospectMessage.textContent = error.message || "Could not create Account. Please try again.";
+          prospectMessage.className = "message error";
+        } finally {
+          prospectCreateButton.disabled = false;
+          prospectCreateButton.textContent = "Create Account";
+        }
+      });
+
+      function renderLeads(leads) {
+        count.textContent = leads.length;
+        if (!leads.length) {
+          list.className = "empty";
+          list.innerHTML = '<span class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20m12-13a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm3 2a3 3 0 0 0 0-6m3 17v-1.5a4 4 0 0 0-3-3.87" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>No leads yet. Add your first lead to get started.';
+          return;
+        }
+
+        const rows = leads.map((lead) => `
+          <tr>
+            <td>${escapeHtml(lead.id)}</td>
+            <td>${escapeHtml(lead.Name)}</td>
+            <td>${escapeHtml(lead.Account || "—")}</td>
+            <td>${escapeHtml(lead["Product Category"])}</td>
+            <td>${escapeHtml(lead.Product)}</td>
+            <td><button class="delete-button" type="button" data-delete-lead="${escapeHtml(lead.id)}" aria-label="Delete lead ${escapeHtml(lead.Name)}">Delete</button></td>
+          </tr>`).join("");
+        list.className = "table-wrap";
+        list.innerHTML = `<table><thead><tr><th>Lead ID</th><th>Name</th><th>Account</th><th>Product Category</th><th>Product</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[char]);
+      }
+
+      async function loadLeads() {
+        try {
+          const response = await fetch("/api/leads");
+          if (!response.ok) throw new Error("Could not load leads.");
+          renderLeads(await response.json());
+        } catch (_error) {
+          list.className = "empty";
+          list.textContent = "Leads couldn’t be loaded. Check the database connection and refresh.";
+        }
+      }
+
+      list.addEventListener("click", async (event) => {
+        const deleteButton = event.target.closest("[data-delete-lead]");
+        if (!deleteButton) return;
+        const lead = deleteButton.closest("tr");
+        const leadName = lead?.querySelector("td")?.textContent || "this lead";
+        if (!window.confirm(`Delete ${leadName}? This action cannot be undone.`)) return;
+
+        deleteButton.disabled = true;
+        try {
+          const response = await fetch(`/api/leads/${deleteButton.dataset.deleteLead}`, { method: "DELETE" });
+          if (!response.ok) {
+            const result = await response.json();
+            throw new Error(result.error || "Could not delete lead.");
+          }
+          await loadLeads();
+        } catch (error) {
+          deleteButton.disabled = false;
+          window.alert(error.message || "Could not delete lead. Please try again.");
+        }
+      });
+
+      document.querySelector("#logout-button").addEventListener("click", async () => {
+        await fetch("/api/logout", { method: "POST" });
+        window.location.assign("/login.html");
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        message.textContent = "";
+        message.className = "message";
+        button.disabled = true;
+        button.textContent = "Saving…";
+        const data = Object.fromEntries(new FormData(form));
+
+        try {
+          const response = await fetch("/api/leads", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || "Could not save lead.");
+          form.reset();
+          leadIdInput.value = result["Lead ID"];
+          syncAccountMode();
+          message.textContent = "Lead saved successfully.";
+          await loadLeads();
+          document.querySelector("#name").focus();
+        } catch (error) {
+          message.textContent = error.message || "Could not save lead. Please try again.";
+          message.className = "message error";
+        } finally {
+          button.disabled = false;
+          button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14m-7-7h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Save lead';
+        }
+      });
+
+      loadLeads();
+      loadAccounts().catch(() => {
+        accountSelect.replaceChildren(new Option("Could not load Accounts", ""));
+        accountSelect.disabled = false;
+        accountSelect.required = true;
+      });
+      loadProductCatalog().catch(() => {
+        categorySelect.replaceChildren(new Option("Could not load categories", ""));
+        categorySelect.disabled = true;
+      });
+    </script>
+  </body>
+</html>
