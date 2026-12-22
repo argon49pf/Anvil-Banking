@@ -1,5 +1,6 @@
 const express = require("express");
 const pool = require("../db");
+const { logError } = require("../logger");
 
 const router = express.Router();
 
@@ -21,7 +22,7 @@ router.get("/api/product-categories", async (_req, res) => {
     );
     res.json(rows);
   } catch (error) {
-    console.error("Could not load product categories:", error.message);
+    logError(error, "Could not load product categories");
     res.status(500).json({ error: "Could not load product categories." });
   }
 });
@@ -59,7 +60,7 @@ router.delete("/api/product-categories/:id", async (req, res) => {
     if (result.status) return res.status(result.status).json({ error: result.error });
     res.json(result);
   } catch (error) {
-    console.error("Could not delete product category:", error.message);
+    logError(error, "Could not delete product category");
     res.status(500).json({ error: "Could not delete Product Category." });
   }
 });
@@ -82,7 +83,7 @@ router.post("/api/product-categories", async (req, res) => {
     if (error.code === "23505") {
       return res.status(409).json({ error: "A Product Category or Product with one of those names already exists." });
     }
-    console.error("Could not create product category:", error.message);
+    logError(error, "Could not create product category");
     res.status(500).json({ error: "Could not create product category." });
   }
 });
@@ -110,7 +111,7 @@ router.post("/api/products", async (req, res) => {
   } catch (error) {
     if (error.code === "23505") return res.status(409).json({ error: "A Product with that name already exists." });
     if (error.code === "23503") return res.status(400).json({ error: "Select an existing Product Category." });
-    console.error("Could not create product:", error.message);
+    logError(error, "Could not create product");
     res.status(500).json({ error: "Could not create product." });
   }
 });
@@ -142,7 +143,7 @@ router.delete("/api/products/:id", async (req, res) => {
     if (result.status) return res.status(result.status).json({ error: result.error });
     res.json(result);
   } catch (error) {
-    console.error("Could not delete product:", error.message);
+    logError(error, "Could not delete product");
     res.status(500).json({ error: "Could not delete Product." });
   }
 });

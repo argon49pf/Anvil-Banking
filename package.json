@@ -11,6 +11,9 @@
   "author": "",
   "license": "ISC",
   "type": "commonjs",
+  "engines": {
+    "node": ">=24"
+  },
   "dependencies": {
     "@anvil-platform/core": "file:platform/packages/core",
     "@anvil-platform/db-postgres": "file:platform/packages/db-postgres",

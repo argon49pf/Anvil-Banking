@@ -1,5 +1,6 @@
 const express = require("express");
 const pool = require("../db");
+const { logError } = require("../logger");
 
 const router = express.Router();
 
@@ -28,7 +29,7 @@ router.get("/api/customers", async (_req, res) => {
     );
     res.json(rows);
   } catch (error) {
-    console.error("Could not load customers:", error.message);
+    logError(error, "Could not load customers");
     res.status(500).json({ error: "Could not load customers." });
   }
 });
@@ -52,7 +53,7 @@ router.get("/api/customers/duplicate", async (req, res) => {
     );
     res.json({ duplicate: rows[0] || null });
   } catch (error) {
-    console.error("Could not check customer duplicates:", error.message);
+    logError(error, "Could not check customer duplicates");
     res.status(500).json({ error: "Could not check for existing customers." });
   }
 });
@@ -71,7 +72,7 @@ router.get("/api/customers/search", async (req, res) => {
     );
     res.json({ customers: rows });
   } catch (error) {
-    console.error("Could not search customers:", error.message);
+    logError(error, "Could not search customers");
     res.status(500).json({ error: "Could not search Customers." });
   }
 });
@@ -91,7 +92,7 @@ router.get("/api/customers/:id/leads", async (req, res) => {
     );
     res.json(rows);
   } catch (error) {
-    console.error("Could not load Customer Leads:", error.message);
+    logError(error, "Could not load Customer Leads");
     res.status(500).json({ error: "Could not load related Leads." });
   }
 });
@@ -122,7 +123,7 @@ router.post("/api/customers", async (req, res) => {
     if (error.code === "23505") {
       return res.status(409).json({ error: "An Account with the same name already exists. Use the existing Account instead." });
     }
-    console.error("Could not create customer:", error.message);
+    logError(error, "Could not create customer");
     res.status(500).json({ error: "Could not create customer." });
   }
 });

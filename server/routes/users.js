@@ -2,6 +2,7 @@ const express = require("express");
 const { randomBytes } = require("crypto");
 const pool = require("../db");
 const { hashPassword, sessionCookie, sessionTokenHash } = require("../auth");
+const { logError } = require("../logger");
 
 const router = express.Router();
 
@@ -14,7 +15,7 @@ router.get("/api/users", async (_req, res) => {
     );
     res.json(rows);
   } catch (error) {
-    console.error("Could not load users:", error.message);
+    logError(error, "Could not load users");
     res.status(500).json({ error: "Could not load users." });
   }
 });
@@ -58,7 +59,7 @@ router.post("/api/users", async (req, res) => {
     res.status(201).json(rows[0]);
   } catch (error) {
     if (error.code === "23505") return res.status(409).json({ error: "A user with that email already exists." });
-    console.error("Could not create user:", error.message);
+    logError(error, "Could not create user");
     res.status(500).json({ error: "Could not create user." });
   }
 });

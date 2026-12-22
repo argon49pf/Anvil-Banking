@@ -2,6 +2,7 @@ const express = require("express");
 const path = require("path");
 const { randomBytes } = require("crypto");
 const pool = require("../db");
+const { logError } = require("../logger");
 const { sessionCookie, sessionTokenHash, verifyPassword } = require("../auth");
 
 const router = express.Router();
@@ -29,7 +30,7 @@ router.post("/api/login", async (req, res) => {
     res.setHeader("Set-Cookie", sessionCookie(token, 8 * 60 * 60));
     res.json({ success: true });
   } catch (error) {
-    console.error("Could not log in:", error.message);
+    logError(error, "Could not log in");
     res.status(500).json({ error: "Could not log in. Please try again." });
   }
 });
@@ -39,7 +40,7 @@ router.get("/api/setup-status", async (_req, res) => {
     const { rows } = await pool.query("SELECT EXISTS (SELECT 1 FROM users) AS has_users");
     res.json({ setupRequired: !rows[0].has_users });
   } catch (error) {
-    console.error("Could not check user setup:", error.message);
+    logError(error, "Could not check user setup");
     res.status(500).json({ error: "Could not check user setup." });
   }
 });

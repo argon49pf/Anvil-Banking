@@ -5,7 +5,7 @@ const { Pool } = pg;
 
 /**
  * Create a PostgreSQL pool with lifecycle and readiness helpers.
- * @param {{ connectionString: string, max?: number, connectionTimeoutMillis?: number, onPoolError?: (error: Error) => void }} options
+ * @param {{ connectionString: string, max?: number, connectionTimeoutMillis?: number, queryTimeoutMillis?: number, onPoolError?: (error: Error) => void }} options
  */
 export function createPostgresDatabase({
   connectionString,

@@ -2,6 +2,9 @@ require("dotenv").config();
 
 const { initializeTables } = require("./schema");
 const { setDatabase } = require("./db");
+const { setLogger } = require("./logger");
+
+let logger;
 
 function databaseConnectionString() {
   if (process.env.DATABASE_URL?.trim()) return process.env.DATABASE_URL;
@@ -13,6 +16,19 @@ function databaseConnectionString() {
   return `postgresql://${encodeURIComponent(DB_USER)}:${encodeURIComponent(DB_PASSWORD)}@${DB_HOST}:${port}/${encodeURIComponent(DB_NAME)}`;
 }
 
+function positiveIntegerSetting(name, defaultValue) {
+  const rawValue = process.env[name];
+  if (rawValue === undefined) return defaultValue;
+  if (!/^\d+$/.test(rawValue)) {
+    throw new Error(`${name} must be a positive integer.`);
+  }
+  const value = Number(rawValue);
+  if (!Number.isSafeInteger(value) || value < 1) {
+    throw new Error(`${name} must be a positive integer.`);
+  }
+  return value;
+}
+
 async function main() {
   const [core, postgres, http, observability] = await Promise.all([
     import("@anvil-platform/core"),
@@ -21,9 +37,12 @@ async function main() {
     import("@anvil-platform/observability"),
   ]);
   const requestContext = observability.createRequestContext();
-  const logger = observability.createLogger({ name: "anvil-banking", requestContext });
+  logger = observability.createLogger({ name: "anvil-banking", requestContext });
+  setLogger(logger);
   const database = postgres.createPostgresDatabase({
     connectionString: databaseConnectionString(),
+    connectionTimeoutMillis: positiveIntegerSetting("DB_CONNECTION_TIMEOUT_MS", 5000),
+    queryTimeoutMillis: positiveIntegerSetting("DB_QUERY_TIMEOUT_MS", 60000),
     onPoolError: (error) => logger.error({ err: error }, "Database pool error"),
   });
   setDatabase(database);
@@ -72,6 +91,17 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error("Could not start Anvil Banking:", error.message);
+  if (logger) {
+    logger.error(
+      {
+        err: error,
+        causeMessage: error.cause?.message,
+        causeStack: error.cause?.stack,
+      },
+      "Could not start Anvil Banking",
+    );
+  } else {
+    console.error("Could not start Anvil Banking:", error);
+  }
   process.exitCode = 1;
 });

@@ -1,8 +1,9 @@
 const pool = require("../db");
 const { clearSessionCookie, readSessionToken, sessionTokenHash } = require("../auth");
+const { logError } = require("../logger");
 
 async function authenticate(req, res, next) {
-  if (req.path === "/login" || req.path === "/login.html" || req.path === "/api/login" || req.path === "/api/setup-status" || req.path === "/api/health") {
+  if (req.path === "/login" || req.path === "/login.html" || req.path === "/anvil-mark.png" || req.path === "/api/login" || req.path === "/api/setup-status" || req.path === "/api/health") {
     return next();
   }
 
@@ -13,7 +14,7 @@ async function authenticate(req, res, next) {
         const { rows } = await pool.query("SELECT EXISTS (SELECT 1 FROM users) AS has_users");
         if (!rows[0].has_users) return next();
       } catch (error) {
-        console.error("Could not check initial user setup:", error.message);
+        logError(error, "Could not check initial user setup");
         return res.status(503).send("Unable to check user setup. Please try again shortly.");
       }
     }
@@ -36,7 +37,7 @@ async function authenticate(req, res, next) {
     req.user = rows[0];
     next();
   } catch (error) {
-    console.error("Could not verify session:", error.message);
+    logError(error, "Could not verify session");
     res.status(503).send("Unable to verify your session. Please try again shortly.");
   }
 }

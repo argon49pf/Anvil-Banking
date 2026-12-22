@@ -1,5 +1,6 @@
 const express = require("express");
 const pool = require("../db");
+const { logError } = require("../logger");
 
 const router = express.Router();
 const LEAD_STATUSES = ["New", "Qualifying", "Unqualified", "Converted"];
@@ -17,7 +18,7 @@ router.get("/api/leads", async (_req, res) => {
     );
     res.json(rows);
   } catch (error) {
-    console.error("Could not load leads:", error.message);
+    logError(error, "Could not load leads");
     res.status(500).json({ error: "Could not load leads." });
   }
 });
@@ -72,7 +73,7 @@ router.post("/api/leads", async (req, res) => {
     if (transactionResult.error) return res.status(400).json({ error: transactionResult.error });
     res.status(201).json(transactionResult.lead);
   } catch (error) {
-    console.error("Could not create lead:", error.message);
+    logError(error, "Could not create lead");
     res.status(500).json({ error: "Could not create lead." });
   }
 });
@@ -94,7 +95,7 @@ router.patch("/api/leads/:id", async (req, res) => {
     if (!rowCount) return res.status(404).json({ error: "Lead not found." });
     res.json(rows[0]);
   } catch (error) {
-    console.error("Could not update lead status:", error.message);
+    logError(error, "Could not update lead status");
     res.status(500).json({ error: "Could not update lead status." });
   }
 });
@@ -106,7 +107,7 @@ router.delete("/api/leads/:id", async (req, res) => {
     if (!rowCount) return res.status(404).json({ error: "Lead not found." });
     res.status(204).end();
   } catch (error) {
-    console.error("Could not delete lead:", error.message);
+    logError(error, "Could not delete lead");
     res.status(500).json({ error: "Could not delete lead." });
   }
 });
