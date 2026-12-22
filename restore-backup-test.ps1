@@ -58,7 +58,6 @@ if (-not (Test-Path -LiteralPath $psqlPath -PathType Leaf) -or
 $timestamp = Get-Date -Format "yyyyMMdd_HHmmss"
 $testDatabase = "banking_app_restore_test_$timestamp"
 $previousPgPassword = $env:PGPASSWORD
-$created = $false
 try {
     $env:PGPASSWORD = $databaseSettings['DB_PASSWORD']
 
@@ -73,8 +72,6 @@ try {
     if ($LASTEXITCODE -ne 0) {
         throw "Could not create the temporary restore database (psql exit code $LASTEXITCODE)."
     }
-    $created = $true
-
     & $pgRestorePath `
         --host=$($databaseSettings['DB_HOST']) `
         --port=$($databaseSettings['DB_PORT']) `

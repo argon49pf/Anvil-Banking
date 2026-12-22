@@ -39,8 +39,8 @@ router.get("/api/setup-status", async (_req, res) => {
     const { rows } = await pool.query("SELECT EXISTS (SELECT 1 FROM users) AS has_users");
     res.json({ setupRequired: !rows[0].has_users });
   } catch (error) {
-    console.error("Could not check account setup:", error.message);
-    res.status(500).json({ error: "Could not check account setup." });
+    console.error("Could not check user setup:", error.message);
+    res.status(500).json({ error: "Could not check user setup." });
   }
 });
 

@@ -13,8 +13,8 @@ async function authenticate(req, res, next) {
         const { rows } = await pool.query("SELECT EXISTS (SELECT 1 FROM users) AS has_users");
         if (!rows[0].has_users) return next();
       } catch (error) {
-        console.error("Could not check initial account setup:", error.message);
-        return res.status(503).send("Unable to check account setup. Please try again shortly.");
+        console.error("Could not check initial user setup:", error.message);
+        return res.status(503).send("Unable to check user setup. Please try again shortly.");
       }
     }
     if (req.path.startsWith("/api/")) return res.status(401).json({ error: "Please log in." });

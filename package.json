@@ -1,5 +1,5 @@
 {
-  "name": "banking-app",
+  "name": "anvil-banking",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
@@ -12,8 +12,11 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@anvil-platform/core": "file:platform/packages/core",
+    "@anvil-platform/db-postgres": "file:platform/packages/db-postgres",
+    "@anvil-platform/http-express": "file:platform/packages/http-express",
+    "@anvil-platform/observability": "file:platform/packages/observability",
     "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "pg": "^8.23.1"
+    "express": "^5.3.0"
   }
 }

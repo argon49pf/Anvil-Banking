@@ -28,16 +28,14 @@ router.get("/api/product-categories", async (_req, res) => {
 
 router.delete("/api/product-categories/:id", async (req, res) => {
   if (!/^\d+$/.test(req.params.id)) return res.status(400).json({ error: "Invalid Product Category ID." });
-  const client = await pool.connect();
   try {
-    await client.query("BEGIN");
+    const result = await pool.transaction(async (client) => {
     const categoryResult = await client.query(
       "SELECT id, name FROM product_categories WHERE id = $1 FOR UPDATE",
       [req.params.id]
     );
     if (!categoryResult.rowCount) {
-      await client.query("ROLLBACK");
-      return res.status(404).json({ error: "Product Category not found." });
+      return { status: 404, error: "Product Category not found." };
     }
     const category = categoryResult.rows[0];
     const usageResult = await client.query(
@@ -52,19 +50,17 @@ router.delete("/api/product-categories/:id", async (req, res) => {
       [category.name, category.id]
     );
     if (usageResult.rows[0].count > 0 || productUsageResult.rows[0].count > 0) {
-      await client.query("ROLLBACK");
-      return res.status(409).json({ error: "This Product Category is used by existing records and cannot be deleted." });
+      return { status: 409, error: "This Product Category is used by existing records and cannot be deleted." };
     }
     await client.query("DELETE FROM products WHERE category_id = $1", [category.id]);
     await client.query("DELETE FROM product_categories WHERE id = $1", [category.id]);
-    await client.query("COMMIT");
-    res.json({ success: true });
+    return { success: true };
+    });
+    if (result.status) return res.status(result.status).json({ error: result.error });
+    res.json(result);
   } catch (error) {
-    await client.query("ROLLBACK");
     console.error("Could not delete product category:", error.message);
     res.status(500).json({ error: "Could not delete Product Category." });
-  } finally {
-    client.release();
   }
 });
 
@@ -73,25 +69,21 @@ router.post("/api/product-categories", async (req, res) => {
   if (!name) return res.status(400).json({ error: "Product Category Name is required." });
   if (name.length > 200) return res.status(400).json({ error: "Product Category Name must be 200 characters or fewer." });
 
-  const client = await pool.connect();
   try {
-    await client.query("BEGIN");
+    const category = await pool.transaction(async (client) => {
     const categoryResult = await client.query(
       "INSERT INTO product_categories (name) VALUES ($1) RETURNING id, name",
       [name]
     );
-    const category = categoryResult.rows[0];
-    await client.query("COMMIT");
+    return categoryResult.rows[0];
+    });
     res.status(201).json({ ...category, products: [] });
   } catch (error) {
-    await client.query("ROLLBACK");
     if (error.code === "23505") {
       return res.status(409).json({ error: "A Product Category or Product with one of those names already exists." });
     }
     console.error("Could not create product category:", error.message);
     res.status(500).json({ error: "Could not create product category." });
-  } finally {
-    client.release();
   }
 });
 
@@ -125,9 +117,8 @@ router.post("/api/products", async (req, res) => {
 
 router.delete("/api/products/:id", async (req, res) => {
   if (!/^\d+$/.test(req.params.id)) return res.status(400).json({ error: "Invalid Product ID." });
-  const client = await pool.connect();
   try {
-    await client.query("BEGIN");
+    const result = await pool.transaction(async (client) => {
     const productResult = await client.query(
       `SELECT p.id, p.name, c.name AS category_name
        FROM products p JOIN product_categories c ON c.id = p.category_id
@@ -135,8 +126,7 @@ router.delete("/api/products/:id", async (req, res) => {
       [req.params.id]
     );
     if (!productResult.rowCount) {
-      await client.query("ROLLBACK");
-      return res.status(404).json({ error: "Product not found." });
+      return { status: 404, error: "Product not found." };
     }
     const product = productResult.rows[0];
     const usageResult = await client.query(
@@ -144,18 +134,16 @@ router.delete("/api/products/:id", async (req, res) => {
       [product.name]
     );
     if (usageResult.rows[0].count > 0) {
-      await client.query("ROLLBACK");
-      return res.status(409).json({ error: "This Product is used by existing records and cannot be deleted." });
+      return { status: 409, error: "This Product is used by existing records and cannot be deleted." };
     }
     await client.query("DELETE FROM products WHERE id = $1", [product.id]);
-    await client.query("COMMIT");
-    res.json({ success: true });
+    return { success: true };
+    });
+    if (result.status) return res.status(result.status).json({ error: result.error });
+    res.json(result);
   } catch (error) {
-    await client.query("ROLLBACK");
     console.error("Could not delete product:", error.message);
     res.status(500).json({ error: "Could not delete Product." });
-  } finally {
-    client.release();
   }
 });
 

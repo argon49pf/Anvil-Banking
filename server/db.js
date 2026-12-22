@@ -1,11 +1,17 @@
-const { Pool } = require("pg");
+let database;
 
-const pool = new Pool({
-  host: process.env.DB_HOST,
-  port: Number(process.env.DB_PORT),
-  database: process.env.DB_NAME,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-});
+function setDatabase(nextDatabase) {
+  database = nextDatabase;
+}
 
-module.exports = pool;
+function getDatabase() {
+  if (!database) throw new Error("The PostgreSQL database has not started.");
+  return database;
+}
+
+module.exports = {
+  query: (...args) => getDatabase().query(...args),
+  transaction: (callback) => getDatabase().transaction(callback),
+  isReady: () => (database ? database.isReady() : false),
+  setDatabase,
+};

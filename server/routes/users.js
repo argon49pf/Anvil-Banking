@@ -57,7 +57,7 @@ router.post("/api/users", async (req, res) => {
     }
     res.status(201).json(rows[0]);
   } catch (error) {
-    if (error.code === "23505") return res.status(409).json({ error: "An account with that email already exists." });
+    if (error.code === "23505") return res.status(409).json({ error: "A user with that email already exists." });
     console.error("Could not create user:", error.message);
     res.status(500).json({ error: "Could not create user." });
   }
