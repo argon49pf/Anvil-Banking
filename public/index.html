@@ -35,22 +35,14 @@
     <div class="shell">
       <header>
         <div class="brand-group"><div class="brand"><span class="brand-mark" aria-hidden="true"><img src="/anvil-mark.png" alt=""></span>Anvil Bank</div><h1>Workspace</h1></div>
-        <button id="logout-button" type="button">Log out</button>
       </header>
       <main>
         <nav class="sections" aria-label="Workspace sections">
           <a class="section-link" href="/leads.html"><strong>Leads</strong><span>Capture and keep track of prospective customers.</span><span class="arrow" aria-hidden="true">→</span></a>
           <a class="section-link" href="/customers.html"><strong>Customers</strong><span>Create and review customer records.</span><span class="arrow" aria-hidden="true">→</span></a>
-          <a class="section-link" href="/users.html"><strong>User Management</strong><span>Manage access to the Anvil Bank workspace.</span><span class="arrow" aria-hidden="true">→</span></a>
           <a class="section-link" href="/catalog.html"><strong>Products</strong><span>Organize product categories and products.</span><span class="arrow" aria-hidden="true">→</span></a>
         </nav>
       </main>
     </div>
-    <script>
-      document.querySelector("#logout-button").addEventListener("click", async () => {
-        await fetch("/api/logout", { method: "POST" });
-        window.location.assign("/login.html");
-      });
-    </script>
   </body>
 </html>

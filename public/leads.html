@@ -33,8 +33,8 @@
       .nav-menu summary::after { content:""; width:7px; height:7px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg) translateY(-2px); }
       .nav-menu[open] summary::after { transform:rotate(225deg) translate(-2px,-1px); }
       .nav { position:absolute; top:calc(100% + 8px); right:0; z-index:5; display:grid; min-width:190px; padding:6px; border:1px solid var(--line); border-radius:10px; background:white; box-shadow:0 10px 28px rgba(20,39,29,.12); }
-      .nav a,.nav .logout-button { display:block; width:100%; height:auto; margin:0; padding:10px 11px; border:0; border-radius:7px; background:transparent; color:var(--muted); text-align:left; text-decoration:none; font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; }
-      .nav a:hover,.nav .logout-button:hover { background:#edf2ee; color:var(--ink); }
+      .nav a { display:block; width:100%; height:auto; margin:0; padding:10px 11px; border:0; border-radius:7px; background:transparent; color:var(--muted); text-align:left; text-decoration:none; font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+      .nav a:hover { background:#edf2ee; color:var(--ink); }
       .nav a[aria-current="page"] { background:#e7f1eb; color:var(--green); }
       main { padding-top: 13.5px; }
       .eyebrow { margin: 0 0 9px; color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
@@ -109,7 +109,7 @@
           <span class="brand-mark" aria-hidden="true"><img src="/anvil-mark.png" alt=""></span>
           Anvil Bank
         </div><h1>Leads</h1></div>
-        <details class="nav-menu"><summary aria-label="Open navigation menu">Menu</summary><nav class="nav" aria-label="Main navigation"><a href="/">Home</a><a href="/leads.html" aria-current="page">Leads</a><a href="/customers.html">Customers</a><a href="/users.html">User Management</a><a href="/catalog.html">Products</a><button id="logout-button" class="logout-button" type="button">Log out</button></nav></details>
+        <details class="nav-menu"><summary aria-label="Open navigation menu">Menu</summary><nav class="nav" aria-label="Main navigation"><a href="/">Home</a><a href="/leads.html" aria-current="page">Leads</a><a href="/customers.html">Customers</a><a href="/catalog.html">Products</a></nav></details>
       </header>
 
       <main>
@@ -511,10 +511,6 @@
         }
       });
 
-      document.querySelector("#logout-button").addEventListener("click", async () => {
-        await fetch("/api/logout", { method: "POST" });
-        window.location.assign("/login.html");
-      });
 
       form.addEventListener("submit", async (event) => {
         event.preventDefault();

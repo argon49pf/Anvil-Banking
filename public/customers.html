@@ -77,7 +77,7 @@
     <div class="shell">
       <header>
         <div class="brand-group"><div class="brand"><span class="brand-mark" aria-hidden="true"><img src="/anvil-mark.png" alt=""></span>Anvil Bank</div><h1>Customers</h1></div>
-        <details class="nav-menu"><summary aria-label="Open navigation menu">Menu</summary><nav class="nav" aria-label="Main navigation"><a href="/">Home</a><a href="/leads.html">Leads</a><a href="/customers.html" aria-current="page">Customers</a><a href="/users.html">User Management</a><a href="/catalog.html">Products</a><button id="logout-button" type="button">Log out</button></nav></details>
+        <details class="nav-menu"><summary aria-label="Open navigation menu">Menu</summary><nav class="nav" aria-label="Main navigation"><a href="/">Home</a><a href="/leads.html">Leads</a><a href="/customers.html" aria-current="page">Customers</a><a href="/catalog.html">Products</a></nav></details>
       </header>
       <main>
         <div class="layout">
@@ -221,10 +221,6 @@
         }
       });
 
-      document.querySelector("#logout-button").addEventListener("click", async () => {
-        await fetch("/api/logout", { method: "POST" });
-        window.location.assign("/login.html");
-      });
 
       loadCustomers();
 
