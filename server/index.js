@@ -3,6 +3,7 @@ require("dotenv").config();
 const { initializeTables } = require("./schema");
 const { setDatabase } = require("./db");
 const { setLogger } = require("./logger");
+const { createRuntime } = require("./runtime");
 
 let logger;
 
@@ -30,16 +31,11 @@ function positiveIntegerSetting(name, defaultValue) {
 }
 
 async function main() {
-  const [core, postgres, http, observability] = await Promise.all([
-    import("@anvil-platform/core"),
-    import("@anvil-platform/db-postgres"),
-    import("@anvil-platform/http-express"),
-    import("@anvil-platform/observability"),
-  ]);
-  const requestContext = observability.createRequestContext();
-  logger = observability.createLogger({ name: "anvil-banking", requestContext });
+  const { requestContext, createLogger, createPostgresDatabase, createLifecycle,
+    createHttpApp, createErrorHandler, createNotFoundHandler } = createRuntime();
+  logger = createLogger({ name: "anvil-banking", requestContext });
   setLogger(logger);
-  const database = postgres.createPostgresDatabase({
+  const database = createPostgresDatabase({
     connectionString: databaseConnectionString(),
     connectionTimeoutMillis: positiveIntegerSetting("DB_CONNECTION_TIMEOUT_MS", 5000),
     queryTimeoutMillis: positiveIntegerSetting("DB_QUERY_TIMEOUT_MS", 60000),
@@ -48,16 +44,16 @@ async function main() {
   setDatabase(database);
 
   let server;
-  const lifecycle = core.createLifecycle([
+  const lifecycle = createLifecycle([
     database,
     {
       async start() {
         await initializeTables();
         const app = require("./app")({
           requestContext,
-          createHttpApp: http.createHttpApp,
-          createErrorHandler: http.createErrorHandler,
-          createNotFoundHandler: http.createNotFoundHandler,
+          createHttpApp,
+          createErrorHandler,
+          createNotFoundHandler,
           logger,
         });
         const port = Number(process.env.PORT || 3000);
